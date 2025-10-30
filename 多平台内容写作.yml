@@ -1,0 +1,604 @@
+flowMeta:
+  name: 多平台内容写作
+  description: 根据用户需求，撰写不同平台风格的文章。
+  avatarIcon: https://oss-beijing-m8.openstorage.cn/SparkBotProd/icon/common/emojiitem_00_10@2x.png
+  avatarColor: '#FFEAD5'
+  advancedConfig: '{"prologue":{"enabled":true,"inputExample":["","",""]}}'
+  dslVersion: v1
+flowData:
+  nodes:
+  - id: node-start::d61b0f71-87ee-475e-93ba-f1607f0ce783
+    dragging: false
+    selected: false
+    width: 361
+    height: 89
+    position:
+      x: -123.42009161545309
+      y: 225.6418826894964
+    positionAbsolute:
+      x: -123.42009161545309
+      y: 225.6418826894964
+    type: custom
+    data:
+      allowInputReference: false
+      allowOutputReference: true
+      label: 开始
+      status: ''
+      nodeMeta:
+        aliasName: 开始节点
+        nodeType: 基础节点
+      inputs: [
+        ]
+      outputs:
+      - id: 0918514b-72a8-4646-8dd9-ff4a8fc26d44
+        name: AGENT_USER_INPUT
+        nameErrMsg: ''
+        schema:
+          type: string
+          default: 用户本轮对话输入内容
+        required: true
+        deleteDisabled: true
+      nodeParam: {
+        }
+      icon: https://oss-beijing-m8.openstorage.cn/pro-bucket/sparkBot/common/workflow/icon/start-node-icon.png
+      description: 工作流的开启节点，用于定义流程调用所需的业务变量信息。
+      updatable: false
+  - id: node-end::cda617af-551e-462e-b3b8-3bb9a041bf88
+    dragging: false
+    selected: false
+    width: 361
+    height: 89
+    position:
+      x: 1905.9230830839401
+      y: 225.84532171974644
+    positionAbsolute:
+      x: 1905.9230830839401
+      y: 225.84532171974644
+    type: custom
+    data:
+      allowInputReference: true
+      allowOutputReference: false
+      label: 结束
+      references: [
+        ]
+      status: ''
+      nodeMeta:
+        aliasName: 结束节点
+        nodeType: 基础节点
+      inputs:
+      - id: 82de2b42-a059-4c98-bffb-b6b4800fcac9
+        name: output
+        nameErrMsg: ''
+        schema:
+          type: string
+          value:
+            type: ref
+            content:
+              id: 85780513-6e8d-44d8-9263-bcf3c04fa9ec
+              nodeId: text-joiner::e28667c8-024c-42a0-af0b-ccaf91849d36
+              name: output
+            contentErrMsg: ''
+        fileType: ''
+      outputs: [
+        ]
+      nodeParam:
+        template: '{{output[0]}}'
+        streamOutput: false
+        outputMode: 0
+        templateErrMsg: ''
+      icon: https://oss-beijing-m8.openstorage.cn/pro-bucket/sparkBot/common/workflow/icon/end-node-icon.png
+      description: 工作流的结束节点，用于输出工作流运行后的最终结果。
+      updatable: false
+  - id: decision-making::c80d708f-1c9a-4282-ac10-a0ffe63ba994
+    dragging: false
+    selected: false
+    width: 361
+    height: 243
+    position:
+      x: 375.40326278929615
+      y: 271.8863032381865
+    positionAbsolute:
+      x: 375.40326278929615
+      y: 271.8863032381865
+    type: custom
+    data:
+      allowInputReference: true
+      allowOutputReference: true
+      label: 决策_1
+      labelEdit: false
+      references: [
+        ]
+      status: ''
+      nodeMeta:
+        nodeType: 基础节点
+        aliasName: 决策
+      inputs:
+      - id: 8b967cdc-da68-4ccf-87fc-a8a37b38b94f
+        name: Query
+        nameErrMsg: ''
+        schema:
+          type: string
+          value:
+            type: ref
+            content:
+              id: 0918514b-72a8-4646-8dd9-ff4a8fc26d44
+              nodeId: node-start::d61b0f71-87ee-475e-93ba-f1607f0ce783
+              name: AGENT_USER_INPUT
+            contentErrMsg: ''
+        fileType: ''
+      outputs:
+      - id: 4247193b-001e-4959-a349-623d3c9d0a62
+        name: class_name
+        nameErrMsg: ''
+        schema:
+          type: string
+          default: ''
+      nodeParam:
+        maxTokens: 2048
+        topK: 4
+        auditing: default
+        enableChatHistoryV2:
+          isEnabled: false
+          rounds: 1
+        uid: 1072075d-6e1a-4d41-8028-5121464f80b0
+        intentChains:
+        - intentType: 2
+          name: intent_twitter
+          description: 发推特短文
+          id: intent-one-of::0c236b1e-f5fa-4f1f-a08d-0a93c4099179
+          nameErrMsg: ''
+          descriptionErrMsg: ''
+        - intentType: 2
+          id: intent-one-of::2faf2af6-e01f-48ea-bcad-088cff7c7212
+          name: intent_linkedin
+          description: 发领英专业文章
+          nameErrMsg: ''
+          descriptionErrMsg: ''
+        - intentType: 2
+          id: intent-one-of::fcda05c1-0150-4361-99eb-904492782d43
+          name: intent_xiaohongshu
+          description: 发小红书图文
+          nameErrMsg: ''
+          descriptionErrMsg: ''
+        - intentType: 1
+          name: default
+          description: 默认意图
+          id: intent-one-of::7a7ab5fb-9c41-4ef0-8537-e39611457d3d
+          nameErrMsg: ''
+          descriptionErrMsg: ''
+        reasonMode: 1
+        model: spark
+        useFunctionCall: true
+        promptPrefix: |-
+          你是一个任务分类助手。请根据用户的输入，判断他想将文章分发到哪个社交媒体平台。你只需要输出意图的ID。
+
+          预设意图如下：
+          1.  如果用户提到 "推特"、"Twitter"、"X" 或 "发推"，请匹配意图 'intent_twitter'。
+          2.  如果用户提到 "领英"、"LinkedIn"、"职场" 或 "专业风格"，请匹配意图 'intent_linkedin'。
+          3.  如果用户提到 "小红书"、"种草"、"笔记" 或 "xhs"，请匹配意图 'intent_xiaohongshu'。
+
+          如果不属于以上任何一种，请匹配 'default'。
+        appId: 680ab54f
+        llmIdErrMsg: ''
+        llmId: 593066024
+        domain: deepseek-ai/DeepSeek-V3.2-Exp
+        serviceId: deepseek-ai/DeepSeek-V3.2-Exp
+        url: https://api-inference.modelscope.cn/v1/chat/completions
+        modelId: 1
+        isThink: false
+        multiMode: false
+        modelName: DeepSeek
+        modelEnabled: true
+        source: openai
+        extraParams:
+          temperature: 1
+      icon: https://oss-beijing-m8.openstorage.cn/pro-bucket/sparkBot/common/workflow/icon/designMakeIcon.png
+      description: 结合输入的参数与填写的意图，决定后续的逻辑走向
+      updatable: false
+  - id: spark-llm::8ab70b81-0065-44ba-ab8c-beb9289440fd
+    dragging: false
+    selected: false
+    width: 361
+    height: 147
+    position:
+      x: 925.6585381125558
+      y: -145.15444274099525
+    positionAbsolute:
+      x: 925.6585381125558
+      y: -145.15444274099525
+    type: custom
+    data:
+      allowInputReference: true
+      allowOutputReference: true
+      label: 推特短文
+      labelEdit: false
+      references: [
+        ]
+      status: ''
+      nodeMeta:
+        nodeType: 基础节点
+        aliasName: 大模型
+      inputs:
+      - id: 97decbb5-9801-46a7-be59-6b9d455ab11c
+        name: input
+        nameErrMsg: ''
+        schema:
+          type: string
+          value:
+            type: ref
+            content:
+              id: 0918514b-72a8-4646-8dd9-ff4a8fc26d44
+              nodeId: node-start::d61b0f71-87ee-475e-93ba-f1607f0ce783
+              name: AGENT_USER_INPUT
+            contentErrMsg: ''
+        fileType: ''
+      outputs:
+      - id: 2a6d1356-5f53-4e74-85f1-33cd6b9774a9
+        name: output
+        nameErrMsg: ''
+        schema:
+          type: string
+          default: ''
+      nodeParam:
+        maxTokens: 2048
+        topK: 4
+        auditing: default
+        template: '{{input}}'
+        respFormat: 0
+        appId: 680ab54f
+        uid: 1072075d-6e1a-4d41-8028-5121464f80b0
+        enableChatHistoryV2:
+          isEnabled: false
+          rounds: 1
+        templateErrMsg: ''
+        systemTemplate: |-
+          你是一个专业的社交媒体运营（推特专家）。请根据以下长文，将其浓缩为一则吸引人的推文。
+
+          要求：
+          1. 风格：信息密集、简洁、有力。
+          2. 严格控制在280个字符以内（英文140词）。
+          3. 必须提取文章最核心、最抓人眼球的1-2个观点。
+          4. 结尾加上 2-3 个高度相关的 #hashtags。
+        llmIdErrMsg: ''
+        llmId: 593066024
+        domain: deepseek-ai/DeepSeek-V3.2-Exp
+        serviceId: deepseek-ai/DeepSeek-V3.2-Exp
+        url: https://api-inference.modelscope.cn/v1/chat/completions
+        modelId: 1
+        isThink: false
+        multiMode: false
+        modelName: DeepSeek
+        modelEnabled: true
+        source: openai
+        extraParams:
+          temperature: 1
+      icon: https://oss-beijing-m8.openstorage.cn/pro-bucket/sparkBot/common/workflow/icon/largeModelIcon.png
+      description: 根据输入的提示词，调用选定的大模型，对提示词作出回答
+      updatable: false
+  - id: spark-llm::cbb37e2b-b8b4-4d3d-baf4-a710f5c46f47
+    dragging: false
+    selected: false
+    width: 361
+    height: 147
+    position:
+      x: 951.4132072026803
+      y: 47.2507638390166
+    positionAbsolute:
+      x: 951.4132072026803
+      y: 47.2507638390166
+    type: custom
+    data:
+      allowInputReference: true
+      allowOutputReference: true
+      label: 领英商业写作
+      labelEdit: false
+      references: [
+        ]
+      status: ''
+      nodeMeta:
+        nodeType: 基础节点
+        aliasName: 大模型
+      inputs:
+      - id: acd0ea50-a7df-4194-9e73-0f7180b59b69
+        name: input
+        nameErrMsg: ''
+        schema:
+          type: string
+          value:
+            type: ref
+            content:
+              id: 0918514b-72a8-4646-8dd9-ff4a8fc26d44
+              nodeId: node-start::d61b0f71-87ee-475e-93ba-f1607f0ce783
+              name: AGENT_USER_INPUT
+            contentErrMsg: ''
+        fileType: ''
+      outputs:
+      - id: a363f861-744d-4a69-92ba-c106354c11b6
+        name: output
+        nameErrMsg: ''
+        schema:
+          type: string
+          default: ''
+      nodeParam:
+        maxTokens: 2048
+        topK: 4
+        auditing: default
+        template: '{{input}}'
+        respFormat: 0
+        appId: 680ab54f
+        uid: 1072075d-6e1a-4d41-8028-5121464f80b0
+        enableChatHistoryV2:
+          isEnabled: false
+          rounds: 1
+        templateErrMsg: ''
+        systemTemplate: |-
+          你是一个专业的商业内容作家（领英专家）。请根据以下长文，改写为一篇专业的领英（LinkedIn）帖子。
+
+          要求：
+          1. 风格：专业、有见地、有启发性、结构清晰。
+          2. 开头：必须有一个强有力的钩子（Hook）吸引专业人士阅读。
+          3. 主体：使用要点列表（例如 1. 2. 3.）总结文章的 3-5 个核心洞察或观点。
+          4. 结尾：提出一个开放性问题，以鼓励行业内的专业人士评论和讨论。
+          5. 标签：在最后使用 3-5 个专业的 #hashtags。
+        llmIdErrMsg: ''
+        llmId: 593066024
+        domain: deepseek-ai/DeepSeek-V3.2-Exp
+        serviceId: deepseek-ai/DeepSeek-V3.2-Exp
+        url: https://api-inference.modelscope.cn/v1/chat/completions
+        modelId: 1
+        isThink: false
+        multiMode: false
+        modelName: DeepSeek
+        modelEnabled: true
+        source: openai
+        extraParams:
+          temperature: 1
+      icon: https://oss-beijing-m8.openstorage.cn/pro-bucket/sparkBot/common/workflow/icon/largeModelIcon.png
+      description: 根据输入的提示词，调用选定的大模型，对提示词作出回答
+      updatable: false
+  - id: spark-llm::cbc5109b-5cef-47d0-9296-f24c5ae2aa2e
+    dragging: false
+    selected: false
+    width: 361
+    height: 147
+    position:
+      x: 965.3053973326623
+      y: 222.38460660909368
+    positionAbsolute:
+      x: 965.3053973326623
+      y: 222.38460660909368
+    type: custom
+    data:
+      allowInputReference: true
+      allowOutputReference: true
+      label: 小红书图文
+      labelEdit: false
+      references: [
+        ]
+      status: ''
+      nodeMeta:
+        nodeType: 基础节点
+        aliasName: 大模型
+      inputs:
+      - id: 5c00978b-a97a-4f19-b24f-80d6186df277
+        name: input
+        nameErrMsg: ''
+        schema:
+          type: string
+          value:
+            type: ref
+            content:
+              id: 0918514b-72a8-4646-8dd9-ff4a8fc26d44
+              nodeId: node-start::d61b0f71-87ee-475e-93ba-f1607f0ce783
+              name: AGENT_USER_INPUT
+            contentErrMsg: ''
+        fileType: ''
+      outputs:
+      - id: 4c5b8b14-d2fc-4332-b860-85652fadeda2
+        name: output
+        nameErrMsg: ''
+        schema:
+          type: string
+          default: ''
+      nodeParam:
+        maxTokens: 2048
+        topK: 4
+        auditing: default
+        template: '{{input}}'
+        respFormat: 0
+        appId: 680ab54f
+        uid: 1072075d-6e1a-4d41-8028-5121464f80b0
+        enableChatHistoryV2:
+          isEnabled: false
+          rounds: 1
+        templateErrMsg: ''
+        systemTemplate: |-
+          你是一个爆款小红书博主，深谙“利他”和“种草”的精髓。请根据以下长文，改写为一篇爆款小红书笔记。
+
+          要求：
+          1. 标题：必须是吸引人的两段式标题，使用大量 emoji（例如：🔥、✨、㊙️、🆘）。
+          2. 正文：
+             - 语气必须亲切，多用“姐妹们”、“我真的”、“yyds”、“保姆级教程”等口语化词汇。
+             - 使用大量 emoji 作为段落分隔符，增加可读性。
+             - 将文章核心内容总结为 3-5 个“干货”要点。
+             - 必须在文末 @ 一两个相关账号，并加上至少 6 个相关的 #hashtags。
+        llmIdErrMsg: ''
+        llmId: 593066024
+        domain: deepseek-ai/DeepSeek-V3.2-Exp
+        serviceId: deepseek-ai/DeepSeek-V3.2-Exp
+        url: https://api-inference.modelscope.cn/v1/chat/completions
+        modelId: 1
+        isThink: false
+        multiMode: false
+        modelName: DeepSeek
+        modelEnabled: true
+        source: openai
+        extraParams:
+          temperature: 1
+      icon: https://oss-beijing-m8.openstorage.cn/pro-bucket/sparkBot/common/workflow/icon/largeModelIcon.png
+      description: 根据输入的提示词，调用选定的大模型，对提示词作出回答
+      updatable: false
+  - id: text-joiner::e28667c8-024c-42a0-af0b-ccaf91849d36
+    dragging: false
+    selected: false
+    width: 361
+    height: 123
+    position:
+      x: 1440.059954947946
+      y: 215.97052128940635
+    positionAbsolute:
+      x: 1440.059954947946
+      y: 215.97052128940635
+    type: custom
+    data:
+      allowInputReference: true
+      allowOutputReference: true
+      label: 文本处理节点_1
+      labelEdit: false
+      references: [
+        ]
+      status: ''
+      nodeMeta:
+        nodeType: 工具
+        aliasName: 文本拼接
+      inputs:
+      - id: 3f670f4d-49e2-4cfa-bff6-879d0dce2c69
+        name: input1
+        nameErrMsg: ''
+        schema:
+          type: string
+          value:
+            type: ref
+            content:
+              id: 2a6d1356-5f53-4e74-85f1-33cd6b9774a9
+              nodeId: spark-llm::8ab70b81-0065-44ba-ab8c-beb9289440fd
+              name: output
+            contentErrMsg: ''
+        fileType: ''
+      - id: c27a6fb6-e6a1-4918-9258-c406ff5809d7
+        name: input2
+        nameErrMsg: ''
+        schema:
+          type: string
+          value:
+            type: ref
+            content:
+              id: a363f861-744d-4a69-92ba-c106354c11b6
+              nodeId: spark-llm::cbb37e2b-b8b4-4d3d-baf4-a710f5c46f47
+              name: output
+            contentErrMsg: ''
+        fileType: ''
+      - id: b3bcf479-e7ac-479a-ad00-ff0b2e288bd2
+        name: input3
+        nameErrMsg: ''
+        schema:
+          type: string
+          value:
+            type: ref
+            content:
+              id: 4c5b8b14-d2fc-4332-b860-85652fadeda2
+              nodeId: spark-llm::cbc5109b-5cef-47d0-9296-f24c5ae2aa2e
+              name: output
+            contentErrMsg: ''
+        fileType: ''
+      outputs:
+      - id: 85780513-6e8d-44d8-9263-bcf3c04fa9ec
+        name: output
+        nameErrMsg: ''
+        schema:
+          type: string
+      nodeParam:
+        prompt: '{{input1}}{{input2}}{{input3}}'
+        appId: 680ab54f
+        uid: 1072075d-6e1a-4d41-8028-5121464f80b0
+        separatorErrMsg: ''
+        mode: 0
+      icon: https://oss-beijing-m8.openstorage.cn/pro-bucket/sparkBot/common/workflow/icon/text-splicing-icon.png
+      description: 用于按照指定格式规则处理多个字符串变量
+      updatable: false
+  edges:
+  - source: node-start::d61b0f71-87ee-475e-93ba-f1607f0ce783
+    target: decision-making::c80d708f-1c9a-4282-ac10-a0ffe63ba994
+    type: customEdge
+    id: reactflow__edge-node-start::d61b0f71-87ee-475e-93ba-f1607f0ce783-decision-making::c80d708f-1c9a-4282-ac10-a0ffe63ba994
+    markerEnd:
+      type: arrow
+      color: '#275EFF'
+    data:
+      edgeType: curve
+  - source: decision-making::c80d708f-1c9a-4282-ac10-a0ffe63ba994
+    sourceHandle: intent-one-of::0c236b1e-f5fa-4f1f-a08d-0a93c4099179
+    target: spark-llm::8ab70b81-0065-44ba-ab8c-beb9289440fd
+    type: customEdge
+    id: reactflow__edge-decision-making::c80d708f-1c9a-4282-ac10-a0ffe63ba994intent-one-of::0c236b1e-f5fa-4f1f-a08d-0a93c4099179-spark-llm::8ab70b81-0065-44ba-ab8c-beb9289440fd
+    markerEnd:
+      type: arrow
+      color: '#275EFF'
+    data:
+      edgeType: curve
+  - source: decision-making::c80d708f-1c9a-4282-ac10-a0ffe63ba994
+    sourceHandle: intent-one-of::2faf2af6-e01f-48ea-bcad-088cff7c7212
+    target: spark-llm::cbb37e2b-b8b4-4d3d-baf4-a710f5c46f47
+    type: customEdge
+    id: reactflow__edge-decision-making::c80d708f-1c9a-4282-ac10-a0ffe63ba994intent-one-of::2faf2af6-e01f-48ea-bcad-088cff7c7212-spark-llm::cbb37e2b-b8b4-4d3d-baf4-a710f5c46f47
+    markerEnd:
+      type: arrow
+      color: '#275EFF'
+    data:
+      edgeType: curve
+  - source: decision-making::c80d708f-1c9a-4282-ac10-a0ffe63ba994
+    sourceHandle: intent-one-of::fcda05c1-0150-4361-99eb-904492782d43
+    target: spark-llm::cbc5109b-5cef-47d0-9296-f24c5ae2aa2e
+    type: customEdge
+    id: reactflow__edge-decision-making::c80d708f-1c9a-4282-ac10-a0ffe63ba994intent-one-of::fcda05c1-0150-4361-99eb-904492782d43-spark-llm::cbc5109b-5cef-47d0-9296-f24c5ae2aa2e
+    markerEnd:
+      type: arrow
+      color: '#275EFF'
+    data:
+      edgeType: curve
+  - source: spark-llm::8ab70b81-0065-44ba-ab8c-beb9289440fd
+    target: text-joiner::e28667c8-024c-42a0-af0b-ccaf91849d36
+    type: customEdge
+    id: reactflow__edge-spark-llm::8ab70b81-0065-44ba-ab8c-beb9289440fd-text-joiner::e28667c8-024c-42a0-af0b-ccaf91849d36
+    markerEnd:
+      type: arrow
+      color: '#275EFF'
+    data:
+      edgeType: curve
+  - source: spark-llm::cbb37e2b-b8b4-4d3d-baf4-a710f5c46f47
+    target: text-joiner::e28667c8-024c-42a0-af0b-ccaf91849d36
+    type: customEdge
+    id: reactflow__edge-spark-llm::cbb37e2b-b8b4-4d3d-baf4-a710f5c46f47-text-joiner::e28667c8-024c-42a0-af0b-ccaf91849d36
+    markerEnd:
+      type: arrow
+      color: '#275EFF'
+    data:
+      edgeType: curve
+  - source: spark-llm::cbc5109b-5cef-47d0-9296-f24c5ae2aa2e
+    target: text-joiner::e28667c8-024c-42a0-af0b-ccaf91849d36
+    type: customEdge
+    id: reactflow__edge-spark-llm::cbc5109b-5cef-47d0-9296-f24c5ae2aa2e-text-joiner::e28667c8-024c-42a0-af0b-ccaf91849d36
+    markerEnd:
+      type: arrow
+      color: '#275EFF'
+    data:
+      edgeType: curve
+  - source: decision-making::c80d708f-1c9a-4282-ac10-a0ffe63ba994
+    sourceHandle: intent-one-of::7a7ab5fb-9c41-4ef0-8537-e39611457d3d
+    target: text-joiner::e28667c8-024c-42a0-af0b-ccaf91849d36
+    type: customEdge
+    id: reactflow__edge-decision-making::c80d708f-1c9a-4282-ac10-a0ffe63ba994intent-one-of::7a7ab5fb-9c41-4ef0-8537-e39611457d3d-text-joiner::e28667c8-024c-42a0-af0b-ccaf91849d36
+    markerEnd:
+      type: arrow
+      color: '#275EFF'
+    data:
+      edgeType: curve
+  - source: text-joiner::e28667c8-024c-42a0-af0b-ccaf91849d36
+    target: node-end::cda617af-551e-462e-b3b8-3bb9a041bf88
+    type: customEdge
+    id: reactflow__edge-text-joiner::e28667c8-024c-42a0-af0b-ccaf91849d36-node-end::cda617af-551e-462e-b3b8-3bb9a041bf88
+    markerEnd:
+      type: arrow
+      color: '#275EFF'
+    data:
+      edgeType: curve
